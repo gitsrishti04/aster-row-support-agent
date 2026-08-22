@@ -28,8 +28,8 @@ The system is built using standard Python 3.10+ and requires **zero external hea
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/anantgarg/ai-agent-intern-test.git
-cd ai-agent-intern-test
+git clone https://github.com/gitsrishti04/aster-row-support-agent.git
+cd aster-row-support-agent
 
 # 2. (Optional) Create virtual environment
 python3 -m venv .venv
