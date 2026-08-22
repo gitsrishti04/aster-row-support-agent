@@ -12,11 +12,13 @@ The system is engineered to solve the four major failure modes of AI support pro
 
 ## 🎬 Demo Walkthrough
 
-Below is an interactive demonstration of the support agent handling knowledge citations, order lookups, multi-turn follow-ups, source conflicts, privacy refusals, and running the evaluation suite:
+Watch the complete interactive video walkthrough demonstrating knowledge citations, order lookups, multi-turn follow-ups, source conflicts, privacy refusals, and live evaluation execution:
 
-![Aster & Row Support Agent Demo](demo/agent_demo.webp)
+[![Aster & Row Support Agent Demo Walkthrough](https://cdn.loom.com/sessions/thumbnails/8ffc55f785524071938800c0a543f891-with-play.gif)](https://www.loom.com/share/8ffc55f785524071938800c0a543f891)
 
-*Demo assets and high-resolution screenshots are also available in the [`demo/`](demo/) directory.*
+🔗 **[Click here to watch the full Loom Video Walkthrough](https://www.loom.com/share/8ffc55f785524071938800c0a543f891)**
+
+*Step-by-step screenshots for all scenarios are also available in the [`demo/`](demo/) directory.*
 
 ---
 
