@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aster & Row — AI Customer Support</title>
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-card: rgba(18, 24, 38, 0.75);
+            --bg-card-hover: rgba(28, 36, 56, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(99, 102, 241, 0.3);
+            --accent-primary: #6366f1;
+            --accent-glow: #818cf8;
+            --accent-cyan: #06b6d4;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-emerald: #10b981;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 15% 15%, #131b2e 0%, #0b0f19 50%, #07090e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphic Navbar */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 28px;
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 0 16px rgba(99, 102, 241, 0.4);
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-badge {
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-glow);
+            border: 1px solid var(--border-accent);
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-accent);
+            transform: translateY(-1px);
+        }
+
+        .btn-action.btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #4f46e5);
+            border: none;
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-action.btn-primary:hover {
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Layout Grid */
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            height: calc(100vh - 73px);
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Chat Section */
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message-row {
+            display: flex;
+            gap: 12px;
+            max-width: 88%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message-row.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-row.assistant {
+            align-self: flex-start;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+
+        .avatar.assistant {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+            color: white;
+        }
+
+        .avatar.user {
+            background: #334155;
+            color: var(--text-primary);
+        }
+
+        .message-bubble {
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message-row.user .message-bubble {
+            background: linear-gradient(135deg, #4f46e5, #4338ca);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message-row.assistant .message-bubble {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            border-bottom-left-radius: 2px;
+        }
+
+        .message-bubble p {
+            margin-bottom: 10px;
+        }
+
+        .message-bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-bubble ul, .message-bubble ol {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .citations-container {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .citation-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 4px;
+            color: var(--accent-glow);
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .handoff-alert {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: var(--radius-sm);
+            color: var(--accent-amber);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-badge {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            border-radius: var(--radius-sm);
+            color: var(--accent-cyan);
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Chips Bar */
+        .chips-bar {
+            display: flex;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(15, 23, 42, 0.6);
+            border-top: 1px solid var(--border-glass);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .chip {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--border-accent);
+            color: var(--text-primary);
+        }
+
+        /* Input Area */
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 18px 24px;
+            background: rgba(15, 23, 42, 0.9);
+            border-top: 1px solid var(--border-glass);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .chat-input-area button {
+            padding: 0 20px;
+            background: linear-gradient(135deg, var(--accent-primary), #4338ca);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-input-area button:hover {
+            box-shadow: 0 0 16px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Sidebar / Drawer */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            height: 100%;
+        }
+
+        .side-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        .side-card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-primary);
+        }
+
+        .trace-item {
+            margin-bottom: 12px;
+            padding: 10px;
+            background: rgba(11, 15, 25, 0.6);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-glass);
+            font-size: 12px;
+        }
+
+        .trace-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .trace-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent-cyan);
+            word-break: break-all;
+        }
+
+        /* Orders list */
+        .order-pill {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: rgba(11, 15, 25, 0.6);
+            border-radius: var(--radius-sm);
+            margin-bottom: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .order-pill:hover {
+            border: 1px solid var(--border-accent);
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        .order-status-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-shipped { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .status-processing { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+        .status-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .status-cancelled { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+        .status-exception { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .status-delivered { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .status-delayed { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .status-returned { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-logo">A&R</div>
+            <div class="brand-name">Aster & Row</div>
+            <div class="brand-badge">RAG Support Agent</div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-action" onclick="resetSession()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Reset Session
+            </button>
+            <button class="btn-action btn-primary" onclick="runLiveEvaluation()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Run Eval Suite
+            </button>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Main Chat Area -->
+        <div class="chat-panel">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message-row assistant">
+                    <div class="avatar assistant">AI</div>
+                    <div class="message-bubble">
+                        <p><strong>Welcome to Aster & Row Customer Support!</strong></p>
+                        <p>I can help you look up order statuses, answer questions about our return windows, shipping destinations, product warranties, and care guides.</p>
+                        <p style="color: var(--text-secondary); font-size: 13px; margin-top: 6px;">How can I assist you today?</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Chips -->
+            <div class="chips-bar">
+                <div class="chip" onclick="sendChip('How long do I have to return an unused backpack?')">🎒 Return Window</div>
+                <div class="chip" onclick="sendChip('Where is ORD-1007 and when should it arrive?')">📦 Where is ORD-1007?</div>
+                <div class="chip" onclick="sendChip('Do you ship to Canada, and how long does it take?')">🇨🇦 Shipping to Canada</div>
+                <div class="chip" onclick="sendChip('Can I put the entire Breeze Tumbler in the dishwasher?')">🥤 Tumbler Dishwasher Safety</div>
+                <div class="chip" onclick="sendChip('A final-sale bag arrived with a broken zipper yesterday. Am I completely out of luck?')">⚠️ Damaged Final-Sale</div>
+                <div class="chip" onclick="sendChip('Can you ship an Atlas Weekender to Germany?')">🇩🇪 Shipping to Germany</div>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="chat-input-area">
+                <input type="text" id="userInput" placeholder="Ask a question or enter an order ID (e.g., ORD-1007)..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+
+        <!-- Sidebar / Observability Drawer -->
+        <div class="sidebar">
+            <div class="side-card" style="flex: 1;">
+                <div class="side-card-title">
+                    <span>🔍 Observability Trace</span>
+                    <span id="traceIdBadge" style="font-size: 11px; font-family: monospace; color: var(--accent-glow);">idle</span>
+                </div>
+                <div id="traceContent" style="color: var(--text-muted); font-size: 12px;">
+                    Send a message to view live retrieval scores, sanitized order payloads, and handoff decisions.
+                </div>
+            </div>
+
+            <div class="side-card" style="height: 240px;">
+                <div class="side-card-title">
+                    <span>📦 Mock Orders Explorer</span>
+                </div>
+                <div id="ordersList" style="max-height: 180px; overflow-y: auto;">
+                    <!-- Populated via API -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation Modal -->
+    <div class="modal-backdrop" id="evalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="font-family: 'Outfit', sans-serif;">Evaluation Suite Results</h3>
+                <button class="btn-action" onclick="closeModal()">Close</button>
+            </div>
+            <div class="modal-body" id="evalModalBody">
+                <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                    Running deterministic test assertions across 21 test cases...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = 'session_' + Math.random().toString(36).substring(2, 9);
+
+        // Load mock orders on startup
+        fetch('/api/orders')
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById('ordersList');
+                list.innerHTML = '';
+                (data.orders || []).forEach(o => {
+                    const pill = document.createElement('div');
+                    pill.className = 'order-pill';
+                    pill.onclick = () => sendChip(`Where is ${o.order_id} and when will it arrive?`);
+                    pill.innerHTML = `
+                        <span style="font-weight:600; font-family:monospace;">${o.order_id}</span>
+                        <span class="order-status-badge status-${o.status}">${o.status}</span>
+                    `;
+                    list.appendChild(pill);
+                });
+            });
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function sendChip(text) {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        }
+
+        function resetSession() {
+            fetch('/api/reset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ session_id: currentSessionId })
+            }).then(() => {
+                currentSessionId = 'session_' + Math.random().toString(36).substring(2, 9);
+                const chat = document.getElementById('chatMessages');
+                chat.innerHTML = `
+                    <div class="message-row assistant">
+                        <div class="avatar assistant">AI</div>
+                        <div class="message-bubble">
+                            <p><strong>Session reset.</strong> How can I assist you with Aster & Row products, policies, or orders?</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('traceContent').innerHTML = 'Session reset. Ready for next query.';
+                document.getElementById('traceIdBadge').innerText = 'idle';
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            input.value = '';
+            appendMessage('user', msg);
+
+            // API Call
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg, session_id: currentSessionId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                appendMessage('assistant', data.response, data.citations, data.handoff, data.tool_called, data.tool_arguments);
+                renderTrace(data.trace, data.trace_id);
+            })
+            .catch(err => {
+                appendMessage('assistant', 'Sorry, an error occurred while processing your request.');
+                console.error(err);
+            });
+        }
+
+        function appendMessage(role, text, citations = [], handoff = false, tool = null, toolArgs = null) {
+            const container = document.getElementById('chatMessages');
+            const row = document.createElement('div');
+            row.className = `message-row ${role}`;
+
+            let citationsHtml = '';
+            if (citations && citations.length > 0) {
+                citationsHtml = '<div class="citations-container">' +
+                    citations.map(c => `<span class="citation-badge">📌 ${c}</span>`).join('') +
+                    '</div>';
+            }
+
+            let handoffHtml = '';
+            if (handoff) {
+                handoffHtml = `
+                    <div class="handoff-alert">
+                        <span>⚠️</span>
+                        <span><strong>Human Specialist Recommended:</strong> This inquiry has been flagged for human support review.</span>
+                    </div>
+                `;
+            }
+
+            let toolHtml = '';
+            if (tool) {
+                const argsStr = toolArgs ? JSON.stringify(toolArgs) : '';
+                toolHtml = `
+                    <div class="tool-badge">
+                        <span>🛠️ Tool: ${tool}(${argsStr})</span>
+                    </div>
+                `;
+            }
+
+            const formattedText = text.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+
+            row.innerHTML = `
+                <div class="avatar ${role}">${role === 'user' ? 'U' : 'AI'}</div>
+                <div class="message-bubble">
+                    <p>${formattedText}</p>
+                    ${toolHtml}
+                    ${citationsHtml}
+                    ${handoffHtml}
+                </div>
+            `;
+
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function renderTrace(trace, traceId) {
+            const box = document.getElementById('traceContent');
+            document.getElementById('traceIdBadge').innerText = traceId || 'active';
+
+            if (!trace || Object.keys(trace).length === 0) {
+                box.innerHTML = '<div style="color:var(--text-muted)">Trace recorded to logs.</div>';
+                return;
+            }
+
+            let retrievedHtml = '';
+            if (trace.retrieved_passages && trace.retrieved_passages.length > 0) {
+                retrievedHtml = trace.retrieved_passages.map(p => `
+                    <div style="margin-bottom:6px;">
+                        <span style="color:var(--accent-glow);">${p.citation}</span>
+                        <span style="color:var(--text-muted);"> (BM25: ${p.score})</span>
+                    </div>
+                `).join('');
+            } else {
+                retrievedHtml = '<span style="color:var(--text-muted);">None</span>';
+            }
+
+            box.innerHTML = `
+                <div class="trace-item">
+                    <div class="trace-label">Intent</div>
+                    <div class="trace-val">${trace.intent || 'general'}</div>
+                </div>
+                <div class="trace-item">
+                    <div class="trace-label">Tool Execution</div>
+                    <div class="trace-val">${trace.tool_name ? `${trace.tool_name}(${JSON.stringify(trace.tool_arguments)})` : 'None'}</div>
+                </div>
+                <div class="trace-item">
+                    <div class="trace-label">Retrieved Passages & Scores</div>
+                    <div style="font-size:11px;">${retrievedHtml}</div>
+                </div>
+                <div class="trace-item">
+                    <div class="trace-label">Handoff Recommended</div>
+                    <div class="trace-val" style="color: ${trace.handoff_recommended ? 'var(--accent-amber)' : 'var(--accent-emerald)'}">
+                        ${trace.handoff_recommended ? 'YES' : 'NO'} ${trace.handoff_reasons ? `(${trace.handoff_reasons.join(', ')})` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function runLiveEvaluation() {
+            const modal = document.getElementById('evalModal');
+            const body = document.getElementById('evalModalBody');
+            modal.style.display = 'flex';
+            body.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-secondary);">Running test suite against all 21 test cases...</div>';
+
+            fetch('/api/evaluate', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    let rowsHtml = data.cases.map(c => `
+                        <tr style="border-bottom: 1px solid var(--border-glass); padding: 8px;">
+                            <td style="padding: 10px; font-family: monospace; font-weight: 600;">${c.case_id}</td>
+                            <td style="padding: 10px; color: var(--accent-cyan);">${c.category}</td>
+                            <td style="padding: 10px; text-align: center;">
+                                <span style="padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 11px; background: ${c.passed ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'}; color: ${c.passed ? '#34d399' : '#f87171'};">
+                                    ${c.passed ? 'PASS' : 'FAIL'}
+                                </span>
+                            </td>
+                            <td style="padding: 10px; font-size: 12px; color: var(--text-muted);">${c.tool_called || 'None'}</td>
+                            <td style="padding: 10px; font-size: 12px; color: ${c.handoff ? 'var(--accent-amber)' : 'var(--text-muted)'};">${c.handoff ? 'Yes' : 'No'}</td>
+                        </tr>
+                    `).join('');
+
+                    body.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 18px; padding: 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px;">
+                            <div><strong>Overall Accuracy:</strong> ${data.overall_accuracy_pct}%</div>
+                            <div><strong>Total Passed:</strong> ${data.total_passed} / ${data.total_cases}</div>
+                            <div><strong>Visible Suite:</strong> ${data.suites.visible.passed}/${data.suites.visible.total}</div>
+                            <div><strong>Extended Suite:</strong> ${data.suites.extended.passed}/${data.suites.extended.total}</div>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--border-accent); text-align: left; color: var(--text-secondary);">
+                                    <th style="padding: 8px;">Case ID</th>
+                                    <th style="padding: 8px;">Category</th>
+                                    <th style="padding: 8px; text-align: center;">Status</th>
+                                    <th style="padding: 8px;">Tool</th>
+                                    <th style="padding: 8px;">Handoff</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    `;
+                });
+        }
+
+        function closeModal() {
+            document.getElementById('evalModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
